@@ -39,19 +39,23 @@ That runs `pdflatex` on `example.tex` twice. The PDF is the ordinary exam output
 
 All marks arguments are optional; use them only for mark-bearing leaf items. A parent question/part containing marked children should omit its own points. Metadata values `outcomes`, `difficulty`, and `type` inherit down the question/part hierarchy. Notes never inherit. Choices inherit question metadata and emit zero-mark rows with `correct=true/false`.
 
-Optional `\mquestion` keys `number` and `label` set the student-facing number and/or printed label without changing the exam-class `question` counter:
+Optional `\mquestion` keys `number` and `label` set the student-facing number and/or printed heading without changing the exam-class `question` counter:
 
-- `number=<integer>` — expand once (for example `30` or `\inteval{29+\value{nrq}}`). Print `N.` when `label` is omitted, and write `N` in the TSV `question` column for that question and its parts/choices. Blank or non-integer values are a package error.
-- `label={...}` — expand once and use that as the full printed label (include punctuation yourself). Supported contents are expandable text such as literals, `\#`, and `\inteval{...}`; non-expandable formatting (for example `\textbf`) is unsupported. `label` alone does not change the TSV `question` column.
-- Both set — `label` prints; `number` is the TSV value.
+- `number=<integer>` — expand once and freeze (for example `30` or `\inteval{29+\value{nrq}}`). When `label` is omitted, print margin `N.` via `\questionlabel` (and temporarily `\noqformat` for that question). Write `N` in the TSV `question` column for that question and its parts/choices. Blank or non-integer values are a package error.
+- `label={...}` — use as a one-shot full-width exam `\qformat` for that question (the package appends `\hfill`). Contents may be anything legal in a `\qformat` body, including colour/font commands such as `\colorbox` and `\textcolor`. `label` alone does not change the TSV `question` column.
+- Both set — `label` prints as the full-width heading; `number` is the TSV value.
 - Neither set — printing and TSV stay as they are now.
-- An active `\qformat` does not hide the override for that question; the prior `\qformat` (if any) is restored afterward. `\thequestion` in the stem may still show the internal counter. Unknown keys (for example `numbr=`) still error. Auto-generated `id` values still use the exam-class counter.
+- **Margin vs full-width:** bare `number` → margin `N.`; custom `label` → full-width heading. Setting `label` is the opt-in to full-width presentation.
+- `\emDisplayNumber` expands to the frozen `number` value for use inside `label` (empty when `number` was not set). Prefer it over repeating `\inteval{...}` in the heading. `\thequestion` in the stem or in a document-level `\qformat` may still show the internal counter.
+- An active document `\qformat` is saved and restored around an override; bare `number` still replaces it with margin `N.` for that question only. Unknown keys (for example `numbr=`) still error. Auto-generated `id` values still use the exam-class counter.
 
 A bare `\question`, `\part`, `\subpart`, `\subsubpart`, `\choice` or `\CorrectChoice` still works for typesetting but is **not exported**. Use the `m` wrappers to export metadata. Question and part notes are only emitted when the corresponding item has marks. Unmarked parent notes are not exported in 0.2.x.
 
 ### Custom numbering example
 
-When multiple-choice and numerical-response items are interleaved but students should see one continuing sequence, keep document-owned counters and pass the display number into the package (do not hard-code assessment offsets inside the package):
+When multiple-choice and numerical-response items are interleaved but students should see one continuing sequence, keep document-owned counters and pass the display number into the package (do not hard-code assessment offsets inside the package).
+
+Plain full-width text heading:
 
 ```latex
 \newcounter{nrq}
@@ -60,12 +64,35 @@ When multiple-choice and numerical-response items are interleaved but students s
   id=nr01,
   type=nr,
   number=\inteval{29+\value{nrq}},
-  label={Numerical Response \#\inteval{29+\value{nrq}}},
+  label={Numerical Response \#\emDisplayNumber},
   notes={Horizontal translation}
 }
 ```
 
-Behaviour fixtures for these keys live under `fixtures/`.
+### Diploma-style NR banner
+
+For a coloured full-width banner, load a colour package in the document (for example `\usepackage{xcolor}` — not pulled in by `exammetadata`) and put the markup in `label`:
+
+```latex
+\usepackage{xcolor}
+% ...
+\mquestion[1]{
+  id=nr01,
+  type=nr,
+  number=\inteval{29+\value{nrq}},
+  label={%
+    \colorbox{black}{%
+      \textcolor{white}{%
+        \sffamily\bfseries\small
+        \,Numerical Response \#\emDisplayNumber\,%
+      }%
+    }%
+  },
+  notes={Horizontal translation}
+}
+```
+
+Behaviour fixtures for these keys live under `fixtures/` (including `formatted-label-qformat.tex`).
 
 ## TSV fields
 

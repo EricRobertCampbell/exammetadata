@@ -1,0 +1,35 @@
+\documentclass[12pt,addpoints]{exam}
+\usepackage{xcolor}
+\usepackage{exammetadata}
+\AssessmentSetup{id=fix-formatted-label,version=A}
+\newcounter{nrq}
+\newcommand{\nrnumberbase}{29}
+\begin{document}
+\begin{questions}
+\qformat{Q\thequestion~(\thepoints)}
+\mquestion[1]{id=before,outcomes={RF1},difficulty=1,type=mc,notes={before banner}}
+Before banner under document qformat.
+
+\stepcounter{nrq}
+\mquestion[1]{
+  id=nr01,
+  type=nr,
+  number=\inteval{\nrnumberbase+\value{nrq}},
+  label={%
+    \colorbox{black}{%
+      \textcolor{white}{%
+        \sffamily\bfseries\small
+        \,Numerical Response \#\emDisplayNumber\,%
+      }%
+    }%
+  },
+  outcomes={RF2},
+  difficulty=1,
+  notes={diploma banner}
+}
+Banner stem (PDF must show full-width coloured banner, not margin 30.).
+
+\mquestion[1]{id=after,outcomes={RF3},difficulty=1,type=mc,notes={after restore}}
+After restore should use document qformat again; TSV uses counter.
+\end{questions}
+\end{document}

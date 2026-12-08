@@ -1,0 +1,4 @@
+assessment	version	question	id	kind	path	marks	outcomes	difficulty	type	notes	correct
+fix-formatted-label	A	1	before	question		1	RF1	1	mc	before banner	
+fix-formatted-label	A	30	nr01	question		1	RF2	1	nr	diploma banner	
+fix-formatted-label	A	3	after	question		1	RF3	1	mc	after restore	
