@@ -1,4 +1,4 @@
-# exammetadata v0.3.0 <!-- x-release-please-version -->
+# exammetadata v0.4.0 <!-- x-release-please-version -->
 
 Companion metadata exporter for the LaTeX `exam` class; works with pdfLaTeX (no LuaTeX).
 
