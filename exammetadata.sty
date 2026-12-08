@@ -7,6 +7,7 @@
 \tl_new:N \g_em_assessment_tl
 \tl_new:N \g_em_version_tl
 \tl_new:N \g_em_id_tl
+\tl_new:N \g_em_question_tl
 \tl_new:N \g_em_outcomes_tl
 \tl_new:N \g_em_difficulty_tl
 \tl_new:N \g_em_type_tl
@@ -24,7 +25,17 @@
 \tl_new:N \l_em_path_tl
 \tl_new:N \l_em_marks_tl
 \tl_new:N \l_em_kind_tl
+\tl_new:N \l_em_number_raw_tl
+\tl_new:N \l_em_label_raw_tl
+\tl_new:N \l_em_label_tl
+\tl_new:N \l_em_saved_qformat_tl
 \bool_new:N \g_em_assessment_setup_bool
+\bool_new:N \l_em_number_set_bool
+\bool_new:N \l_em_label_set_bool
+\bool_new:N \l_em_saved_qformat_bool
+\cs_new_eq:NN \em_saved_questionlabel: \relax
+\regex_const:Nn \c_em_integer_regex { \A [+\-]? \d+ \Z }
+\cs_generate_variant:Nn \regex_match:NnTF { NVTF }
 \keys_define:nn {em/assessment} {
  id .tl_gset:N = \g_em_assessment_tl,
  version .tl_gset:N = \g_em_version_tl
@@ -40,7 +51,15 @@
  outcomes .tl_set:N = \l_em_outcomes_tl,
  difficulty .tl_set:N = \l_em_difficulty_tl,
  type .tl_set:N = \l_em_type_tl,
- notes .tl_set:N = \l_em_notes_tl
+ notes .tl_set:N = \l_em_notes_tl,
+ number .code:n = {
+  \bool_set_true:N \l_em_number_set_bool
+  \tl_set:Nn \l_em_number_raw_tl {#1}
+ },
+ label .code:n = {
+  \bool_set_true:N \l_em_label_set_bool
+  \tl_set:Nn \l_em_label_raw_tl {#1}
+ }
 }
 \keys_define:nn {em/choice} {notes .tl_set:N = \l_em_notes_tl}
 \NewDocumentCommand \AssessmentSetup {m} {
@@ -49,11 +68,16 @@
 }
 \cs_new:Npn \em_tab: {\char_generate:nn {9}{12}}
 \cs_generate_variant:Nn \tl_to_str:n {V}
+\cs_new:Npn \em_question_column: {
+ \tl_if_blank:VTF \g_em_question_tl
+  { \int_eval:n {\value{question}} }
+  { \tl_to_str:V \g_em_question_tl }
+}
 \cs_new_protected:Npn \em_write: {
  \iow_now:Nx \g_em_out_iow {
   \tl_to_str:V \g_em_assessment_tl \em_tab:
   \tl_to_str:V \g_em_version_tl \em_tab:
-  \int_eval:n {\value{question}} \em_tab:
+  \em_question_column: \em_tab:
   \tl_to_str:V \g_em_id_tl \em_tab:
   \tl_to_str:V \l_em_kind_tl \em_tab:
   \tl_to_str:V \l_em_path_tl \em_tab:
@@ -109,12 +133,73 @@
  \tl_set:Nn \l_em_marks_tl {#3}
  \em_write:
 }
+\cs_new_protected:Npn \em_error_invalid_number: {
+ \PackageError{exammetadata}{
+  Invalid~number~key
+ }{
+  The~number~key~must~expand~to~an~integer~(for~example~30~or~
+  \protect\inteval{29+\protect\value{nrq}}).
+ }
+}
+\cs_new_protected:Npn \em_process_number_label: {
+ \bool_if:NT \l_em_number_set_bool
+  {
+   \tl_set:Nx \l_tmpa_tl { \l_em_number_raw_tl }
+   \tl_if_blank:VTF \l_tmpa_tl
+    { \em_error_invalid_number: }
+    {
+     \regex_match:NVTF \c_em_integer_regex \l_tmpa_tl
+      { \tl_gset_eq:NN \g_em_question_tl \l_tmpa_tl }
+      { \em_error_invalid_number: }
+    }
+  }
+ \bool_if:NT \l_em_label_set_bool
+  {
+   \tl_set:Nx \l_em_label_tl { \l_em_label_raw_tl }
+  }
+}
+\cs_new_protected:Npn \em_apply_question_print_override: {
+ \if@qformat
+  \bool_set_true:N \l_em_saved_qformat_bool
+  \tl_set_eq:NN \l_em_saved_qformat_tl \@questionformat
+ \else
+  \bool_set_false:N \l_em_saved_qformat_bool
+ \fi
+ \cs_set_eq:NN \em_saved_questionlabel: \questionlabel
+ \noqformat
+ \bool_if:NF \l_em_label_set_bool
+  {
+   \tl_set:Nx \l_em_label_tl { \g_em_question_tl . }
+  }
+ \cs_set:Npn \questionlabel { \tl_use:N \l_em_label_tl }
+}
+\cs_new_protected:Npn \em_restore_question_print: {
+ \cs_set_eq:NN \questionlabel \em_saved_questionlabel:
+ \bool_if:NTF \l_em_saved_qformat_bool
+  { \exp_args:NV \qformat \l_em_saved_qformat_tl }
+  { \noqformat }
+}
 \NewDocumentCommand \mquestion {o m} {
  \em_reset_local:
  \tl_gclear:N \g_em_id_tl
+ \tl_gclear:N \g_em_question_tl
+ \bool_set_false:N \l_em_number_set_bool
+ \bool_set_false:N \l_em_label_set_bool
+ \tl_clear:N \l_em_number_raw_tl
+ \tl_clear:N \l_em_label_raw_tl
+ \tl_clear:N \l_em_label_tl
  \keys_set:nn {em/question}{#2}
+ \em_process_number_label:
  \em_save:NNN \g_em_outcomes_tl \g_em_difficulty_tl \g_em_type_tl
- \IfNoValueTF{#1}{\question}{\question[#1]}
+ \bool_lazy_or:nnTF { \l_em_number_set_bool } { \l_em_label_set_bool }
+  {
+   \em_apply_question_print_override:
+   \IfNoValueTF{#1}{\question}{\question[#1]}
+   \em_restore_question_print:
+  }
+  {
+   \IfNoValueTF{#1}{\question}{\question[#1]}
+  }
  \tl_if_blank:VTF \g_em_id_tl
   {\tl_gset:Nx \g_em_id_tl {q\int_eval:n {\value{question}}}}{}
  \IfNoValueF{#1}{\em_emit:nnn {question} {} {#1}}
