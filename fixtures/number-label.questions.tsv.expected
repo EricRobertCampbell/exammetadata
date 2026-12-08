@@ -1,0 +1,8 @@
+assessment	version	question	id	kind	path	marks	outcomes	difficulty	type	notes	correct
+fix-number-label	A	30	q1	question		1	RF1	1	mc	number only	
+fix-number-label	A	30	q1	choice	A		RF1	1	mc	A	false
+fix-number-label	A	30	q1	choice	B		RF1	1	mc	B	true
+fix-number-label	A	2	plain02	question		1	RF2	2	written	plain follow-up	
+fix-number-label	A	3	label03	question		1	RF3	1	nr	label only	
+fix-number-label	A	40	both04	part	a	2	RF4	2	nr	child part	
+fix-number-label	A	30	nr05	question		1	RF5	1	nr	inteval freeze	

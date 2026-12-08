@@ -25,5 +25,9 @@ Thumbs.db
 .cursor/
 .ai/
 
+# Fixture compile outputs (keep *.tex and *.expected)
+fixtures/*.pdf
+fixtures/*.questions.tsv
+
 # Local packaging leftovers
 *.zip

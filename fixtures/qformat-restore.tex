@@ -1,0 +1,14 @@
+\documentclass[12pt,addpoints]{exam}
+\usepackage{exammetadata}
+\AssessmentSetup{id=fix-qformat,version=A}
+\begin{document}
+\begin{questions}
+\qformat{Q\thequestion~(\thepoints)}
+\mquestion[1]{id=before,outcomes={RF1},difficulty=1,type=mc,notes={before override}}
+Before override under qformat.
+\mquestion[1]{id=override,number=50,outcomes={RF2},difficulty=1,type=mc,notes={override}}
+Override with number.
+\mquestion[1]{id=after,outcomes={RF3},difficulty=1,type=mc,notes={after restore}}
+After restore should use qformat again and counter TSV.
+\end{questions}
+\end{document}

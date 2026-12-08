@@ -1,0 +1,44 @@
+\documentclass[12pt,addpoints]{exam}
+\usepackage{exammetadata}
+\AssessmentSetup{id=fix-number-label,version=A}
+\newcounter{nrq}
+\begin{document}
+\begin{questions}
+% number only: TSV + label 30.; children inherit TSV 30; auto-id from counter
+\mquestion[1]{number=30,outcomes={RF1},difficulty=1,type=mc,notes={number only}}
+Number-only stem (internal counter should be 1; auto id q1).
+\begin{choices}
+\mchoice{notes={A}} A
+\mcorrectchoice{notes={B}} B
+\end{choices}
+
+% following question without keys uses counter 2
+\mquestion[1]{id=plain02,outcomes={RF2},difficulty=2,type=written,notes={plain follow-up}}
+Plain follow-up.
+
+% label only: TSV stays counter (3); PDF shows custom label
+\mquestion[1]{id=label03,label={Numerical Response \#99},outcomes={RF3},difficulty=1,type=nr,notes={label only}}
+Label-only stem.
+
+% both keys: PDF label, TSV number 40; unmarked parent with marked part
+\mquestion{id=both04,number=40,label={Numerical Response \#40},outcomes={RF4},difficulty=2,type=nr,notes={parent unmarked}}
+Both-keys parent.
+\begin{parts}
+\mpart[2]{notes={child part}} Child part under both-keys.
+\end{parts}
+
+% inteval freeze for number and label
+\setcounter{nrq}{1}
+\mquestion[1]{
+  id=nr05,
+  number=\inteval{29+\value{nrq}},
+  label={Numerical Response \#\inteval{29+\value{nrq}}},
+  outcomes={RF5},
+  difficulty=1,
+  type=nr,
+  notes={inteval freeze}
+}
+Inteval stem.
+\addtocounter{nrq}{5}
+\end{questions}
+\end{document}
