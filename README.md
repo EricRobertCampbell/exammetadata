@@ -1,4 +1,4 @@
-# exammetadata v0.2
+# exammetadata v0.2.0 <!-- x-release-please-version -->
 
 Companion metadata exporter for the LaTeX `exam` class; works with pdfLaTeX (no LuaTeX).
 
@@ -36,7 +36,7 @@ Run `pdflatex example.tex` twice. The PDF is the ordinary exam output; `example.
 
 All marks arguments are optional; use them only for mark-bearing leaf items. A parent question/part containing marked children should omit its own points. Metadata values `outcomes`, `difficulty`, and `type` inherit down the question/part hierarchy. Notes never inherit. Choices inherit question metadata and emit zero-mark rows with `correct=true/false`.
 
-A bare `\question`, `\part`, `\subpart`, `\subsubpart`, `\choice` or `\CorrectChoice` still works for typesetting but is **not exported**. Use the `m` wrappers to export metadata. Question and part notes are only emitted when the corresponding item has marks. Unmarked parent notes are not exported in v0.2.
+A bare `\question`, `\part`, `\subpart`, `\subsubpart`, `\choice` or `\CorrectChoice` still works for typesetting but is **not exported**. Use the `m` wrappers to export metadata. Question and part notes are only emitted when the corresponding item has marks. Unmarked parent notes are not exported in 0.2.x.
 
 ## TSV fields
 
@@ -51,3 +51,22 @@ A bare `\question`, `\part`, `\subpart`, `\subsubpart`, `\choice` or `\CorrectCh
 - Question IDs should be unique within an assessment/version.
 - `\mchoice` and `\mcorrectchoice` emit records only when used; unwrapped choices are not recorded.
 - Recompile after edits; don't rely on a partial TSV after a failed build.
+
+## Commits and releases
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/). Commit messages should follow:
+
+```text
+<type>[optional scope]: <description>
+```
+
+Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. There is no Node/commitlint hook in this repo; keep the format in review and in the agent skills.
+
+Pushes to `main` run [release-please](https://github.com/googleapis/release-please). It opens a release pull request that updates `CHANGELOG.md`, `version.txt`, `.release-please-manifest.json`, and the version markers in `exammetadata.sty` and this README. Merging that pull request tags `vX.Y.Z` and publishes a GitHub Release.
+
+- `feat` bumps the minor version (while below 1.0.0)
+- `fix` bumps the patch version
+- A `BREAKING CHANGE` footer bumps according to release-please's pre-major rules
+- `chore`, `docs`, `refactor`, and `test` do not open a release on their own
+
+See [ADR 0001](readme/adr/0001-release-please.md).

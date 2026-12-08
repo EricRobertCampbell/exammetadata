@@ -23,6 +23,7 @@ Thumbs.db
 *:Zone.Identifier
 .claude/
 .cursor/
+.ai/
 
 # Local packaging leftovers
 *.zip
