@@ -31,9 +31,9 @@ install-local: $(STY)
 	mkdir -p "$(INSTALL_DIR)"
 	cp "$(STY)" "$(INSTALL_DIR)/"
 	@if command -v texhash >/dev/null 2>&1; then \
-		texhash "$(TEXMFHOME)"; \
+		texhash "$(TEXMFHOME)" || echo "warning: texhash failed for $(TEXMFHOME); package file was still installed" >&2; \
 	elif command -v mktexlsr >/dev/null 2>&1; then \
-		mktexlsr "$(TEXMFHOME)"; \
+		mktexlsr "$(TEXMFHOME)" || echo "warning: mktexlsr failed for $(TEXMFHOME); package file was still installed" >&2; \
 	else \
 		echo "warning: neither texhash nor mktexlsr found; skipped ls-R refresh for $(TEXMFHOME)" >&2; \
 	fi
