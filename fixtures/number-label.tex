@@ -20,8 +20,12 @@ Plain follow-up.
 \mquestion[1]{id=label03,label={Numerical Response \#99},outcomes={RF3},difficulty=1,type=nr,notes={label only}}
 Label-only stem.
 
+% empty label allowed; TSV stays counter (4)
+\mquestion[1]{id=empty04,label={},outcomes={RF3},difficulty=1,type=nr,notes={empty label}}
+Empty-label stem.
+
 % both keys: PDF label, TSV number 40; unmarked parent with marked part
-\mquestion{id=both04,number=40,label={Numerical Response \#40},outcomes={RF4},difficulty=2,type=nr,notes={parent unmarked}}
+\mquestion{id=both05,number=40,label={Numerical Response \#40},outcomes={RF4},difficulty=2,type=nr,notes={parent unmarked}}
 Both-keys parent.
 \begin{parts}
 \mpart[2]{notes={child part}} Child part under both-keys.
@@ -30,7 +34,7 @@ Both-keys parent.
 % inteval freeze for number and label
 \setcounter{nrq}{1}
 \mquestion[1]{
-  id=nr05,
+  id=nr06,
   number=\inteval{29+\value{nrq}},
   label={Numerical Response \#\inteval{29+\value{nrq}}},
   outcomes={RF5},

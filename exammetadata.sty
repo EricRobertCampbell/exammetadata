@@ -134,6 +134,8 @@
  \em_write:
 }
 \cs_new_protected:Npn \em_error_invalid_number: {
+ \bool_set_false:N \l_em_number_set_bool
+ \tl_gclear:N \g_em_question_tl
  \PackageError{exammetadata}{
   Invalid~number~key
  }{
