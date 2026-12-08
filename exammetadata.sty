@@ -29,6 +29,7 @@
 \tl_new:N \l_em_label_raw_tl
 \tl_new:N \l_em_label_tl
 \tl_new:N \l_em_saved_qformat_tl
+\tl_new:N \l_em_label_qformat_tl
 \bool_new:N \g_em_assessment_setup_bool
 \bool_new:N \l_em_number_set_bool
 \bool_new:N \l_em_label_set_bool
@@ -36,6 +37,7 @@
 \cs_new_eq:NN \em_saved_questionlabel: \relax
 \regex_const:Nn \c_em_integer_regex { \A [+\-]? \d+ \Z }
 \cs_generate_variant:Nn \regex_match:NnTF { NVTF }
+\cs_new:Npn \emDisplayNumber { \tl_use:N \g_em_question_tl }
 \keys_define:nn {em/assessment} {
  id .tl_gset:N = \g_em_assessment_tl,
  version .tl_gset:N = \g_em_version_tl
@@ -155,12 +157,8 @@
       { \em_error_invalid_number: }
     }
   }
- \bool_if:NT \l_em_label_set_bool
-  {
-   \tl_set:Nx \l_em_label_tl { \l_em_label_raw_tl }
-  }
 }
-\cs_new_protected:Npn \em_apply_question_print_override: {
+\cs_new_protected:Npn \em_save_question_print_state: {
  \if@qformat
   \bool_set_true:N \l_em_saved_qformat_bool
   \tl_set_eq:NN \l_em_saved_qformat_tl \@questionformat
@@ -168,12 +166,20 @@
   \bool_set_false:N \l_em_saved_qformat_bool
  \fi
  \cs_set_eq:NN \em_saved_questionlabel: \questionlabel
- \noqformat
- \bool_if:NF \l_em_label_set_bool
+}
+\cs_new_protected:Npn \em_apply_question_print_override: {
+ \em_save_question_print_state:
+ \bool_if:NTF \l_em_label_set_bool
   {
-   \tl_set:Nx \l_em_label_tl { \g_em_question_tl . }
+   \tl_set_eq:NN \l_em_label_qformat_tl \l_em_label_raw_tl
+   \tl_put_right:Nn \l_em_label_qformat_tl { \hfill }
+   \exp_args:NV \qformat \l_em_label_qformat_tl
   }
- \cs_set:Npn \questionlabel { \tl_use:N \l_em_label_tl }
+  {
+   \noqformat
+   \tl_set:Nx \l_em_label_tl { \g_em_question_tl . }
+   \cs_set:Npn \questionlabel { \tl_use:N \l_em_label_tl }
+  }
 }
 \cs_new_protected:Npn \em_restore_question_print: {
  \cs_set_eq:NN \questionlabel \em_saved_questionlabel:
