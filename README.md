@@ -10,20 +10,23 @@ Copy `exammetadata.sty` somewhere LaTeX can find it, then use `\usepackage{examm
 
 **Project-local (simplest):** put `exammetadata.sty` in the same directory as your `.tex` file.
 
-**Personal texmf tree (reusable):**
+**Personal texmf tree (reusable):** from the repo root, run:
 
 ```bash
-mkdir -p ~/texmf/tex/latex/exammetadata
-cp exammetadata.sty ~/texmf/tex/latex/exammetadata/
+make install-local
 ```
 
-TeX Live usually finds `~/texmf` automatically. If not, run `texhash ~/texmf`.
+That installs into `$TEXMFHOME/tex/latex/exammetadata/` (`TEXMFHOME` defaults to `~/texmf`). The target runs `texhash` or `mktexlsr` when available; if neither is on your `PATH`, it prints a warning and still leaves the file installed. Remove a personal-tree copy with `make uninstall-local`. Run `make help` for all targets.
 
 Requires a TeX Live install with the `exam` class, `expl3`, and `xparse` (standard on recent TeX Live).
 
 ## Build
 
-Run `pdflatex example.tex` twice. The PDF is the ordinary exam output; `example.questions.tsv` is the metadata export.
+```bash
+make example
+```
+
+That runs `pdflatex` on `example.tex` twice. The PDF is the ordinary exam output; `example.questions.tsv` is the metadata export. Behaviour fixtures: `make fixtures`. Auxiliaries: `make clean`.
 
 ## Commands
 
